@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PT実習ノート：究極コンプリート版 | 臨床実習の記録をスマートに</title>
+    <meta name="description" content="理学療法実習生向けデイリーノート作成ツール。ローカル環境で動作し、患者情報管理・グラフ化・報告カンペ生成を1つのHTMLファイルで実現。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --primary-dark: #1e40af;
+            --accent: #0ea5e9;
+            --bg: #fafbfc;
+            --bg-secondary: #f1f5f9;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --success: #22c55e;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 400;
+            line-height: 1.8;
+            color: var(--text);
+            background-color: var(--bg);
+            font-size: 16px;
+        }
+
+        /* ナビゲーション */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* セクション共通 */
+        section {
+            padding: 6rem 2rem;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1rem;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 4rem;
+            font-size: 1rem;
+        }
+
+        /* ヒーローセクション */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, var(--bg) 0%, var(--bg-secondary) 100%);
+            position: relative;
+            overflow: hidden;
+            padding-top: 80px;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 80%;
+            height: 150%;
+            background: radial-gradient(ellipse, rgba(30, 58, 138, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(30, 58, 138, 0.1);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: 2.75rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.03em;
+            color: var(--text);
+        }
+
+        .hero-title span {
+            color: var(--primary);
+        }
+
+        .hero-description {
+            font-size: 1.125rem;
+            color: var(--text-light);
+            margin-bottom: 2.5rem;
+            line-height: 1.9;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* ヒーロービジュアル */
+        .hero-visual {
+            position: relative;
+        }
+
+        .device-mockup {
+            background: var(--white);
+            border-radius: 1rem;
+            box-shadow: var(--shadow-xl);
+            padding: 1rem;
+            position: relative;
+        }
+
+        .device-mockup::before {
+            content: '';
+            position: absolute;
+            top: -2rem;
+            right: -2rem;
+            width: 100px;
+            height: 100px;
+            background: rgba(30, 58, 138, 0.1);
+            border-radius: 50%;
+        }
+
+        .device-screen {
+            background: linear-gradient(180deg, #f0f4f8 0%, #fff 100%);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            min-height: 400px;
+        }
+
+        .mock-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .mock-logo {
+            width: 2rem;
+            height: 2rem;
+            background: var(--primary);
+            border-radius: 0.25rem;
+        }
+
+        .mock-title {
+            color: var(--primary);
+            font-size: 0.875rem;
+            font-weight: 700;
+        }
+
+        .mock-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .mock-card-header {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .mock-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        .mock-input {
+            height: 24px;
+            background: var(--bg-secondary);
+            border-radius: 0.25rem;
+        }
+
+        .mock-input.highlight {
+            background: #fee2e2;
+            border: 1px solid #f87171;
+        }
+
+        /* 特徴セクション */
+        .features {
+            background: var(--white);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            background: rgba(30, 58, 138, 0.1);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .feature-description {
+            color: var(--text-light);
+            font-size: 0.9375rem;
+            line-height: 1.8;
+        }
+
+        /* メリットセクション */
+        .benefits {
+            background: var(--bg-secondary);
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            text-align: center;
+        }
+
+        .benefit-card {
+            background: var(--white);
+            border-radius: 1rem;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .benefit-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .benefit-unit {
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .benefit-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .benefit-description {
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        /* 利用者の声 */
+        .testimonials {
+            background: var(--white);
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .testimonial-card {
+            background: var(--bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .testimonial-quote {
+            font-size: 3rem;
+            color: var(--primary);
+            opacity: 0.2;
+            position: absolute;
+            top: 1rem;
+            left: 1.5rem;
+            font-family: Georgia, serif;
+        }
+
+        .testimonial-text {
+            font-size: 1rem;
+            line-height: 1.9;
+            color: var(--text);
+            margin-bottom: 1.5rem;
+            padding-left: 1rem;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-left: 1rem;
+        }
+
+        .testimonial-avatar {
+            width: 3rem;
+            height: 3rem;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .testimonial-info h4 {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .testimonial-info p {
+            font-size: 0.8125rem;
+            color: var(--text-light);
+        }
+
+        /* ダウンロードセクション */
+        .download {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .download .section-title {
+            color: var(--white);
+        }
+
+        .download .section-subtitle {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .download-card {
+            background: var(--white);
+            border-radius: 1rem;
+            padding: 3rem;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .download-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 1rem;
+        }
+
+        .download-description {
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        .download-features {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+
+        .download-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            font-size: 0.9375rem;
+        }
+
+        .download-features li:last-child {
+            border-bottom: none;
+        }
+
+        .check-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .download-btn {
+            width: 100%;
+            padding: 1.25rem 2rem;
+            font-size: 1.125rem;
+        }
+
+        .download-note {
+            margin-top: 1rem;
+            font-size: 0.8125rem;
+            color: var(--text-light);
+        }
+
+        /* フッター */
+        footer {
+            background: var(--text);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 2rem;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 968px) {
+            .hero .container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-visual {
+                max-width: 500px;
+                margin: 0 auto;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .features-grid,
+            .testimonials-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            section {
+                padding: 4rem 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .download-card {
+                padding: 2rem 1.5rem;
+            }
+        }
+
+        /* アニメーション */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-4 {
+            animation-delay: 0.4s;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ナビゲーション -->
+    <nav>
+        <div class="container">
+            <a href="#" class="logo">PT実習ノート</a>
+            <ul class="nav-links">
+                <li><a href="#features">機能</a></li>
+                <li><a href="#benefits">メリット</a></li>
+                <li><a href="#testimonials">利用者の声</a></li>
+                <li><a href="#download">ダウンロード</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ヒーローセクション -->
+    <section class="hero" id="hero">
+        <div class="container">
+            <div class="hero-content animate">
+                <span class="hero-badge">🏥 理学療法実習生向け</span>
+                <h1 class="hero-title">
+                    臨床実習の記録・管理を<br>
+                    <span>スマートに。</span>
+                </h1>
+                <p class="hero-description">
+                    毎日のデイリーノート作成に追われていませんか？<br>
+                    PT実習ノートは、患者情報の入力からグラフ化、報告用カンペ生成まで、<br>
+                    1つのHTMLファイルで完結する究極のツールです。
+                </p>
+                <div class="hero-buttons">
+                    <a href="#download" class="btn btn-primary">今すぐツールを入手する</a>
+                    <a href="#features" class="btn btn-secondary">機能を見る</a>
+                </div>
+            </div>
+            <div class="hero-visual animate delay-2">
+                <div class="device-mockup">
+                    <div class="device-screen">
+                        <div class="mock-header">
+                            <div class="mock-logo"></div>
+                            <span class="mock-title">PT実習ノート：究極コンプリート版</span>
+                        </div>
+                        <div class="mock-card">
+                            <div class="mock-card-header">【9:00】Aさん（70代・左麻痺）</div>
+                            <div class="mock-grid">
+                                <div class="mock-input"></div>
+                                <div class="mock-input"></div>
+                                <div class="mock-input highlight"></div>
+                                <div class="mock-input"></div>
+                            </div>
+                        </div>
+                        <div class="mock-card">
+                            <div class="mock-card-header">📋 リハ内容</div>
+                            <div class="mock-grid">
+                                <div class="mock-input" style="grid-column: span 2;"></div>
+                                <div class="mock-input"></div>
+                                <div class="mock-input"></div>
+                            </div>
+                        </div>
+                        <div class="mock-card">
+                            <div class="mock-card-header">📈 バイタル推移</div>
+                            <div
+                                style="height: 60px; background: linear-gradient(90deg, #3b82f6 0%, #1e3a8a 100%); border-radius: 0.25rem; opacity: 0.2;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 特徴セクション -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">主な機能</h2>
+            <p class="section-subtitle">実習生の「あったらいいな」を全て詰め込みました</p>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">簡単入力</h3>
+                    <p class="feature-description">
+                        患者情報をリストから選択するだけ。麻痺側に応じて入力欄が自動でハイライトされ、
+                        左右の評価結果を間違えることがありません。
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">データ管理・グラフ化</h3>
+                    <p class="feature-description">
+                        バイタルサインや評価結果を自動でグラフ化。患者さんの状態推移を一目で把握でき、
+                        アセスメントに説得力が生まれます。
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3 class="feature-title">安心のローカル動作</h3>
+                    <p class="feature-description">
+                        インターネット接続不要。データはブラウザ内のみに保存され、
+                        クラウドには一切送信しません。病院のセキュリティポリシーにも対応。
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📢</div>
+                    <h3 class="feature-title">報告用カンペ生成</h3>
+                    <p class="feature-description">
+                        記録した内容から、指導者への報告用テキストを自動生成。
+                        緊張する報告の場面でも、スムーズに伝えられます。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- メリットセクション -->
+    <section class="benefits" id="benefits">
+        <div class="container">
+            <h2 class="section-title">導入のメリット</h2>
+            <p class="section-subtitle">時間を節約し、本来の学びに集中できます</p>
+
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-number">50<span class="benefit-unit">%</span></div>
+                    <h3 class="benefit-title">作成時間の削減</h3>
+                    <p class="benefit-description">デイリーノートの作成がこれまでの半分の時間で完了</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-number">0<span class="benefit-unit">円</span></div>
+                    <h3 class="benefit-title">追加費用なし</h3>
+                    <p class="benefit-description">一度入手すれば、追加のサブスク費用は一切不要</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-number">∞</div>
+                    <h3 class="benefit-title">アセスメントに集中</h3>
+                    <p class="benefit-description">記録作業から解放され、患者理解に集中できる時間を確保</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 利用者の声 -->
+    <section class="testimonials" id="testimonials">
+        <div class="container">
+            <h2 class="section-title">利用者の声</h2>
+            <p class="section-subtitle">実際に使った先輩からのコメント</p>
+
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <span class="testimonial-quote">"</span>
+                    <p class="testimonial-text">
+                        実習の記録がとても楽になりました。グラフで患者さんの状態が可視化されて、
+                        アセスメントを書くときにすごく助かります。睡眠時間も確保できるようになりました。
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">M</div>
+                        <div class="testimonial-info">
+                            <h4>Mさん</h4>
+                            <p>理学療法学科 4年生</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <span class="testimonial-quote">"</span>
+                    <p class="testimonial-text">
+                        データ管理がしやすく、チーム内での情報共有もスムーズです。
+                        報告用カンペ機能のおかげで、指導者への報告も自信を持ってできるようになりました。
+                    </p>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">K</div>
+                        <div class="testimonial-info">
+                            <h4>Kさん</h4>
+                            <p>理学療法学科 3年生</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ダウンロードセクション -->
+    <section class="download" id="download">
+        <div class="container">
+            <h2 class="section-title">今すぐ始めよう</h2>
+            <p class="section-subtitle">シンプルなHTMLファイル1つで、実習ライフが変わります</p>
+
+            <div class="download-card">
+                <h3 class="download-title">PT実習ノート：究極コンプリート版</h3>
+                <p class="download-description">
+                    ダウンロード後、ファイルをブラウザで開くだけで使用開始できます。
+                </p>
+                <ul class="download-features">
+                    <li>
+                        <span class="check-icon">✓</span>
+                        患者情報・バイタル管理
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        リハビリ内容の選択入力
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        左右評価の自動ハイライト
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        推移グラフの自動生成
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        報告用カンペ生成
+                    </li>
+                    <li>
+                        <span class="check-icon">✓</span>
+                        オフライン完全対応
+                    </li>
+                </ul>
+                <a href="02.html" download class="btn btn-primary download-btn">📥 ツールをダウンロード</a>
+                <p class="download-note">※ ファイルサイズ：約30KB / 動作環境：Chrome, Edge, Safari 推奨</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- フッター -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 PT実習ノート. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // スムーススクロール
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // スクロールアニメーション
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card, .benefit-card, .testimonial-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+
+</html>
